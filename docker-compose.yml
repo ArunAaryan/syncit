@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  syncit:
+    build: .
+    container_name: syncit
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount your removable drives here
+      # Example configurations:
+      - /Volumes/SSD1:/mnt/disk1:ro
+      - /Volumes/SSD2:/mnt/disk2:ro
+      - /Volumes/Backup:/mnt/backup:ro
+      # Persist database
+      - syncit_data:/data
+    environment:
+      - PORT=8080
+      - MOUNT_PATHS=/mnt/disk1,/mnt/disk2,/mnt/backup
+      - RSYNC_OPTIONS=-avh --progress
+      - DB_PATH=/data/syncit.db
+    restart: unless-stopped
+    # Note: rsync needs to be able to read/write the mounted volumes
+    # Ensure the paths exist and are accessible
+
+volumes:
+  syncit_data:
+    driver: local
+
+# To use, update the volume mounts to match your system paths:
+# - On Linux: /media/username/disk1, /mnt/disk1, etc.
+# - On macOS: /Volumes/DiskName
+#
+# Example for Linux:
+#   volumes:
+#     - /media/user/external1:/mnt/disk1:ro
+#     - /media/user/external2:/mnt/disk2:ro
+#
+# Example for macOS:
+#   volumes:
+#     - /Volumes/MySSD:/mnt/disk1:ro
+#     - /Volumes/BackupDrive:/mnt/disk2:ro
